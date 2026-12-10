@@ -1,0 +1,42 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+API.txt
+
+# Python environments, bytecode, and test caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Notebook and editor caches
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# Operating system files and logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Local spreadsheets and intermediate exports
+*.csv
+*.xlsx
+*.jsonl
+/automobile_tn_mercedes.json
+/rag_ready.json
+/rag_records.json
+
+# backend/sectionn.json is intentionally kept: the API uses it at runtime.
+
+
+
+
+in powershell
+backend server: python -m uvicorn backend.api:app --reload
+frontend server: python -m http.server 5173 --directory .\frontend
+
+http://localhost:5173/

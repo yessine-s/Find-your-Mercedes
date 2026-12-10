@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+groq
+numpy
+sentence-transformers
+requests
+beautifulsoup4
+lxml
+pandas
+openpyxl

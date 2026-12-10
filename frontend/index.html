@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101211" />
+    <title>Find Your Best Mercedes-Benz</title>
+    <link rel="icon" type="image/webp" href="assets/Mercedes-Logo.svg.webp?v=20261210" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=car-image-fit-20261210" />
+  </head>
+  <body>
+    <div class="app-shell landing-active">
+      <aside class="sidebar" aria-label="Chat navigation">
+        <a class="brand" href="#" aria-label="Mercedes-Benz Tunisia assistant home">
+          <img class="brand-logo" src="assets/Mercedes-Logo.svg.webp" alt="Mercedes-Benz logo" />
+          <span><strong>Find Your Best Mercedes-Benz</strong><small>TUNISIA · VEHICLE ASSISTANT</small></span>
+        </a>
+
+        <button class="new-chat" id="new-chat" type="button"><span>＋</span> New conversation</button>
+
+        <div class="sidebar-label">EXPLORE</div>
+        <nav class="side-nav">
+          <button class="nav-item active" data-prompt="Help me compare Mercedes-Benz models in Tunisia"><span>⌕</span> Explore vehicles</button>
+          <button class="nav-item" data-prompt="Which Mercedes-Benz versions have parking assistance?"><span>◇</span> Features & equipment</button>
+          <button class="nav-item" data-prompt="Compare the electric range of the Mercedes-Benz electric models"><span>↗</span> Electric range</button>
+        </nav>
+
+        <div class="sidebar-note">
+          <span class="note-icon">✦</span>
+          <div><strong>Your Mercedes guide</strong><p>Ask about models, versions, features and specifications available in Tunisia.</p></div>
+        </div>
+
+        <div class="sidebar-footer"><span class="status-dot"></span><span id="connection-label">Connecting to vehicle data</span></div>
+      </aside>
+
+      <main class="main-panel">
+        <div class="background-slideshow" aria-hidden="true">
+          <div class="background-slide active" data-background="assets/backgrounds/classe_g.jpg"></div>
+          <div class="background-slide" data-background="assets/backgrounds/classe_s.jpg"></div>
+          <div class="background-slide" data-background="assets/backgrounds/glc.jpg"></div>
+        </div>
+        <section class="landing-page" id="landing-page">
+          <div class="landing-content">
+            <div class="eyebrow"><span></span> FIND YOUR BEST MERCEDES-BENZ</div>
+            <h1>Choose with<br /><em>confidence.</em></h1>
+            <p class="landing-description">Explore Mercedes-Benz models and versions available in Tunisia. Ask questions about prices, equipment and technical specifications, or compare vehicles with help from our AI-powered assistant.</p>
+            <div class="landing-highlights">
+              <div><span>01</span><strong>Explore the range</strong><small>Discover models and versions</small></div>
+              <div><span>02</span><strong>Compare the details</strong><small>Features, prices and specifications</small></div>
+              <div><span>03</span><strong>Go to the source</strong><small>Answers link to the original vehicle fiche</small></div>
+            </div>
+            <div class="landing-actions">
+              <button class="landing-cta" id="open-catalogue" type="button">Explore the model catalogue <span>→</span></button>
+              <button class="landing-chat-link" id="start-chat" type="button">Ask the assistant ↗</button>
+            </div>
+            <p class="landing-source">Vehicle information sourced from Automobile.tn · Tunisia</p>
+          </div>
+          <div class="landing-index"><span>01 / 03</span><i></i><span>VEHICLE DISCOVERY</span></div>
+        </section>
+        <section class="catalogue-page" id="catalogue-page" aria-label="Mercedes-Benz model catalogue" hidden>
+          <div class="catalogue-header">
+            <button class="back-link" id="back-to-home" type="button">← Back to overview</button>
+            <div class="eyebrow"><span></span> MERCEDES-BENZ · TUNISIA</div>
+            <h2>Explore the <em>range.</em></h2>
+            <p>Browse the available models and versions. Open a vehicle fiche for details or ask the assistant for help choosing.</p>
+            <div class="catalogue-count" id="catalogue-count">Loading catalogue…</div>
+          </div>
+          <div class="catalogue-grid" id="catalogue-grid"></div>
+          <div class="catalogue-actions"><button class="landing-cta" id="catalogue-chat" type="button">Ask the Mercedes assistant <span>↗</span></button></div>
+        </section>
+        <dialog class="model-dialog" id="model-dialog" aria-labelledby="model-dialog-title">
+            <button class="model-dialog-close" id="model-dialog-close" type="button" aria-label="Close model details">×</button>
+            <div class="model-dialog-image" id="model-dialog-image"></div>
+            <div class="model-dialog-content">
+              <div class="eyebrow"><span></span> MERCEDES-BENZ · TUNISIA</div>
+              <h2 id="model-dialog-title"></h2>
+              <p class="model-dialog-kicker">AVAILABLE VERSIONS</p>
+              <div class="model-dialog-versions" id="model-dialog-versions"></div>
+            </div>
+        </dialog>
+        <header class="topbar">
+          <div class="mobile-brand"><img class="brand-logo" src="assets/Mercedes-Logo.svg.webp" alt="" /> Find Your Best Mercedes-Benz</div>
+          <div class="topbar-right"><span class="secure-label"><span>●</span> Vehicle data assistant</span><button class="icon-button" id="clear-chat" aria-label="Clear conversation" title="Clear conversation">↻</button></div>
+        </header>
+
+        <section class="conversation" id="conversation" aria-live="polite">
+          <div class="welcome" id="welcome">
+            <div class="eyebrow"><span></span> YOUR MERCEDES-BENZ GUIDE</div>
+            <h1>Find the right<br /><em>Mercedes for you.</em></h1>
+            <p class="welcome-copy">Ask me about models, versions, equipment, prices and technical specifications available in Tunisia.</p>
+
+            <div class="suggestion-grid">
+              <button class="suggestion" data-prompt="What is the price of the GLA 200 AMG?"><span class="suggestion-icon">↗</span><span><strong>Find a version</strong><small>What is the price of the GLA 200 AMG?</small></span><span class="suggestion-arrow">→</span></button>
+              <button class="suggestion" data-prompt="Which versions have parking assistance?"><span class="suggestion-icon">◇</span><span><strong>Explore features</strong><small>Which versions have parking assistance?</small></span><span class="suggestion-arrow">→</span></button>
+              <button class="suggestion" data-prompt="Which Mercedes-Benz version has the highest electric range?"><span class="suggestion-icon">⌁</span><span><strong>Compare specifications</strong><small>Which version has the highest electric range?</small></span><span class="suggestion-arrow">→</span></button>
+              <button class="suggestion" data-prompt="Does the CLA 200 Progressive have lane keeping assistance?"><span class="suggestion-icon">＋</span><span><strong>Check equipment</strong><small>Does the CLA 200 Progressive have lane assist?</small></span><span class="suggestion-arrow">→</span></button>
+            </div>
+            <div class="data-caption"><span class="status-dot"></span> Answers are based on Mercedes-Benz listings and fiches from Automobile.tn</div>
+          </div>
+          <div class="messages" id="messages"></div>
+        </section>
+
+        <footer class="composer-area">
+          <form class="composer" id="chat-form">
+            <textarea id="message-input" rows="1" maxlength="2000" placeholder="Ask about a Mercedes-Benz model or version..." aria-label="Your question"></textarea>
+            <div class="composer-bottom"><span class="input-hint">Enter to send · Shift + Enter for a new line</span><button class="send-button" id="send-button" type="submit" aria-label="Send message"><span>Send</span><b>↑</b></button></div>
+          </form>
+          <p class="disclaimer">AI-generated responses can be inaccurate. Check the linked fiche for details.</p>
+        </footer>
+      </main>
+    </div>
+    <script src="app.js?v=car-image-fit-20261210"></script>
+  </body>
+</html>
