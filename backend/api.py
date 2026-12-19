@@ -1,9 +1,9 @@
 """HTTP API for the Mercedes-Benz RAG chatbot.
 
-Run from the project root after setting GROQ_API_KEY:
+Run from the project root after setting GEMINI_API_KEY:
     python -m uvicorn backend.api:app --reload
 
-The browser sends chat messages here. The Groq secret stays in this server
+The browser sends chat messages here. The Gemini key stays in this server
 process and is never returned to the frontend.
 """
 
@@ -152,15 +152,15 @@ def chat(request: ChatRequest) -> ChatResponse:
                 status_code=503,
                 detail="Could not initialize RAG. Check the data file and embedding model availability.",
             ) from error
-    if not os.getenv("GROQ_API_KEY"):
+    if not os.getenv("GEMINI_API_KEY"):
         raise HTTPException(
             status_code=503,
-            detail="The server is missing its GROQ_API_KEY environment variable.",
+            detail="The server is missing its GEMINI_API_KEY environment variable.",
         )
 
     try:
         matches = rag.search(request.message, top_k=request.top_k)
-        answer = rag.answer(request.message, top_k=request.top_k)
+        answer = rag.answer(request.message, top_k=request.top_k, matches=matches)
     except Exception as error:
         # Return a concise server error; never include environment values/secrets.
         raise HTTPException(status_code=502, detail=f"RAG request failed: {error}") from error

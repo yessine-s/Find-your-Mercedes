@@ -13,7 +13,7 @@ A web catalogue and RAG chatbot for Mercedes-Benz models available in Tunisia. E
 ## Requirements
 
 - Python 3.11 or newer
-- A Groq API key for chatbot answers
+- A Gemini API key for chatbot answers
 
 ## Setup
 
@@ -26,10 +26,12 @@ python -m pip install --upgrade pip
 python -m pip install -r backend/requirements.txt
 ```
 
-Set the Groq key in the PowerShell session used to start the backend. Do not commit the key or put it in source code:
+Create a key at https://aistudio.google.com/api-keys. The default model is `gemini-3.5-flash-lite`. Set `GEMINI_MODEL` to override it.
+
+Set the Gemini key in the PowerShell session used to start the backend. Do not commit the key or put it in source code:
 
 ```powershell
-$env:GROQ_API_KEY = "your_groq_api_key"
+$env:GEMINI_API_KEY = "your_gemini_api_key"
 ```
 
 Start the API from the project root:
@@ -61,7 +63,7 @@ The scraper writes JSON and CSV exports. Local CSV/Excel exports and intermediat
 ```text
 backend/
   api.py                 FastAPI endpoints for the catalogue and chatbot
-  rag_system.py          Retrieval and Groq answer generation
+  rag_system.py          Retrieval and Gemini answer generation
   scrapper.py            Automobile.tn Mercedes-Benz scraper
   pre-process.ipynb      Data preparation notebook
 frontend/
@@ -75,3 +77,4 @@ Vehicle listings and fiche information are sourced from Automobile.tn. Check the
 "# Find-your-Mercedes" 
 "# Find-your-Mercedes" 
 "# Find-your-Mercedes" 
+

@@ -20,10 +20,12 @@ from typing import Any
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
+from .vehicle_text import record_to_text, text_chunks
+
 
 DEFAULT_DATA = Path(__file__).resolve().parent / "sectionn.json"
-DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
-DEFAULT_GROQ_MODEL = "openai/gpt-oss-120b"
+DEFAULT_MODEL = "sentence-transformers/all-MiniLM-L6-v2" #bge
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 
 
 def normalize(text: Any) -> str:
@@ -49,44 +51,6 @@ def value_to_text(value: Any) -> str:
     return str(value)
 
 
-def record_to_text(record: dict) -> str:
-    model = str(record.get("model_name") or "").strip()
-    version = str(record.get("version_name") or "").strip()
-    identity = " ".join(part for part in ("Mercedes-Benz", model, version) if part)
-    paragraphs = [f"{identity}."]
-    if record.get("price_dt") is not None:
-        paragraphs.append(f"Its listed price is {record['price_dt']} Tunisian dinars.")
-
-    available_features = []
-    specifications = []
-    for field, value in record.items():
-        if field in {"brand", "model_name", "version_name", "price_dt", "model_url", "fiche_url", "image_url"}:
-            continue
-        if isinstance(value, dict) and "available" in value:
-            # Keep unavailable options in structured data, but omit them from
-            # the semantic-search text as requested.
-            if value.get("available") is False:
-                continue
-            if value.get("available") is None:
-                continue
-            detail = value.get("details")
-            if isinstance(detail, list):
-                detail = ", ".join(map(str, detail))
-            if detail:
-                available_features.append(f"{field}: {detail}")
-            else:
-                available_features.append(field)
-            continue
-        if value is not None:
-            specifications.append(f"{field}: {value}")
-
-    if available_features:
-        paragraphs.append("Available equipment includes " + "; ".join(available_features) + ".")
-    if specifications:
-        paragraphs.append("Its specifications are " + "; ".join(specifications) + ".")
-    if record.get("fiche_url"):
-        paragraphs.append(f"Source fiche: {record['fiche_url']}")
-    return "\n\n".join(paragraphs)
 
 
 class MercedesRAG:
@@ -112,8 +76,10 @@ class MercedesRAG:
             for index, record in enumerate(self.records)
         ]
         self.model = SentenceTransformer(model_name)
+        self.chunks = [(index, chunk) for index, doc in enumerate(self.documents)
+                       for chunk in text_chunks(doc)]
         self.embeddings = self.model.encode(
-            [doc["text"] for doc in self.documents],
+            [chunk for _, chunk in self.chunks],
             normalize_embeddings=True,
             convert_to_numpy=True,
         )
@@ -127,7 +93,10 @@ class MercedesRAG:
         query = self.model.encode(
             [question], normalize_embeddings=True, convert_to_numpy=True
         )[0]
-        scores = self.embeddings @ query
+        chunk_scores = self.embeddings @ query
+        scores = np.full(len(self.documents), -np.inf)
+        for (index, _), score in zip(self.chunks, chunk_scores):
+            scores[index] = max(scores[index], score)
         indices = np.argsort(scores)[::-1][:max(0, min(top_k, len(self.documents)))]
         return [
             {"score": float(scores[i]), **self.documents[i]}
@@ -193,66 +162,35 @@ class MercedesRAG:
         }
 
     def answer(self, question: str, top_k: int = 5,
-               groq_model: str | None = None) -> str:
-        """Retrieve relevant car records and ask Groq to answer from those facts."""
-        api_key = os.getenv("GROQ_API_KEY")
+               gemini_model: str | None = None, matches: list[dict] | None = None) -> str:
+        """Generate a grounded answer with Gemini using retrieved vehicle records."""
+        api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
-            raise RuntimeError(
-                "GROQ_API_KEY is not set. Set it in PowerShell before launching this script."
-            )
+            raise RuntimeError("GEMINI_API_KEY is not set.")
+        from google import genai
+        from google.genai import types
 
+        if matches is None:
+            matches = self.search(question, top_k=top_k)
+        context = "\n\n---\n\n".join(match["text"] for match in matches)
+        client = genai.Client(api_key=api_key)
         try:
-            from groq import Groq
-        except ImportError as error:
-            raise RuntimeError(
-                "Groq's Python client is missing. Install it with: python -m pip install groq"
-            ) from error
-
-        matches = self.search(question, top_k=top_k)
-        context = []
-        for match in matches:
-            record = match["record"]
-            context.append(
-                f"Similarity: {match['score']:.3f}\n"
-                f"{match['text']}\n"
-                f"Fiche URL: {record.get('fiche_url')}"
-            )
-
-        client = Groq(api_key=api_key)
-        selected_model = groq_model or os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL)
-        completion = client.chat.completions.create(
-            model=selected_model,
-            temperature=0,
-            messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "You answer questions about Mercedes-Benz versions listed in Tunisia. "
-                        "Use only the supplied records. Do not invent values or combine facts "
-                        "from different versions. If the records do not establish an answer, "
-                        "say that the data does not specify it. Cite the relevant fiche URL(s). "
-                        "Write in the same language as the user's question. Use plain text only. "
-                        "Do not use Markdown or formatting symbols such as #, *, backticks, pipes, "
-                        "or Markdown tables. Format answers for easy scanning: start with a one-sentence "
-                        "direct answer, then use a separate short block for each version. Put the "
-                        "version name on its own line, followed by labeled lines such as Price, "
-                        "Main features, Key specifications, and Source. Use line breaks rather "
-                        "than bullets or tables. Avoid repeating the same facts in a separate "
-                        "summary after listing versions. Include only relevant supplied facts; "
-                        "do not infer shared equipment or claim versions are identical unless the "
-                        "records explicitly support that. Use short bullet lists for equipment. "
-                        "For questions asking for all versions or a maximum/minimum, the retrieved "
-                        "records may be incomplete; clearly say when you cannot verify an exhaustive "
-                        "answer from the supplied records."
+            response = client.models.generate_content(
+                model=gemini_model or os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL),
+                contents=f"Question: {question}\n\nVehicle records:\n{context}",
+                config=types.GenerateContentConfig(
+                    system_instruction=(
+                        "Answer questions about Mercedes-Benz versions listed in Tunisia. "
+                        "Use only supplied records. Never invent values or combine facts from different versions. "
+                        "If data does not establish an answer, say so. Cite relevant fiche URLs. "
+                        "Write in the user's language. Give a direct, concise answer and relevant details. "
+                        "Do not claim exhaustive results or a maximum when only a subset was retrieved."
                     ),
-                },
-                {
-                    "role": "user",
-                    "content": f"Question: {question}\n\nRetrieved car records:\n\n" + "\n\n---\n\n".join(context),
-                },
-            ],
-        )
-        return completion.choices[0].message.content or "No answer was returned."
+                ),
+            )
+            return response.text or "No answer was returned."
+        finally:
+            client.close()
 
 
 if __name__ == "__main__":
